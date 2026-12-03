@@ -11,7 +11,6 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpClient.Redirect;
@@ -25,16 +24,28 @@ import org.slf4j.LoggerFactory;
  * @author Christopher Haines (hainesc@ctrip.ufl.edu)
  */
 public class WebAide {
+
+	/**
+	 * Limit of retries for each request
+	 */
 	private static final int RETRY_LIMIT = 5;
+
+	/**
+	 * Seconds for the connection to wait before it is terminated 
+	 */
 	private static final int CONNECTION_TIMEOUT = 5;
+
+	/**
+	 * Milliseconds to wait before next try in case the previous try failed  
+	 */
 	private static final int SLEEP_TIME = 1000;
+
 	private static Logger log = LoggerFactory.getLogger(WebAide.class);
 
 	/**
 	 * Get the contents of a url
 	 * @param url the url to grab
 	 * @return the contents
-	 * @throws MalformedURLException invalid url
 	 * @throws IOException error reading
 	 */
 	public static String getURLContents(String url) throws IOException {
