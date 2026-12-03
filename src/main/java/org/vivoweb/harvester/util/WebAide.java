@@ -5,6 +5,7 @@
  ******************************************************************************/
 package org.vivoweb.harvester.util;
 
+import static java.net.HttpURLConnection.HTTP_OK;
 import static java.net.http.HttpResponse.BodyHandlers.ofInputStream;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -24,7 +25,10 @@ import org.slf4j.LoggerFactory;
  * @author Christopher Haines (hainesc@ctrip.ufl.edu)
  */
 public class WebAide {
-    private static Logger log = LoggerFactory.getLogger(WebAide.class);
+	private static final int RETRY_LIMIT = 5;
+	private static final int CONNECTION_TIMEOUT = 5;
+	private static final int SLEEP_TIME = 1000;
+	private static Logger log = LoggerFactory.getLogger(WebAide.class);
 
 	/**
 	 * Get the contents of a url
@@ -52,14 +56,14 @@ public class WebAide {
 	}
 
 	private static InputStream tryStreamRequest(String url, int retryCount) {
-		if(retryCount > 5) {
+		if(retryCount > RETRY_LIMIT) {
 			throw new RuntimeException(String.format("Exceeded retries number for %s", url));
 		}
 		HttpResponse<InputStream> response;
 		try {
 			response = doStreamRequest(url);
-			if(response.statusCode() != 200) {
-				Thread.sleep(1000);
+			if(response.statusCode() != HTTP_OK) {
+				Thread.sleep(SLEEP_TIME);
 				return tryStreamRequest(url, retryCount + 1);
 			}
 			return response.body();
@@ -75,7 +79,7 @@ public class WebAide {
 				.newBuilder()
 				.version(Version.HTTP_2)
 				.followRedirects(Redirect.NORMAL)
-				.connectTimeout(Duration.ofSeconds(5))
+				.connectTimeout(Duration.ofSeconds(CONNECTION_TIMEOUT))
 				.build();
 			HttpRequest request = HttpRequest
 				.newBuilder(new URI(url))
